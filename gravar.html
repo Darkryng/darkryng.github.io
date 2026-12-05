@@ -22,11 +22,16 @@
 </head>
 <body>
   <div class="top-bar">
-    <div class="lang-switch" role="group" aria-label="Idioma">
-      <button type="button" class="lang-btn" data-lang="es"><span class="lang-check" aria-hidden="true"></span><span aria-hidden="true">🇪🇸</span> Español</button>
-      <button type="button" class="lang-btn" data-lang="pt"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇧🇷</span> Português</button>
+    <div class="switch-group" role="group" aria-label="Idioma">
+      <button type="button" class="switch-flag" data-flag-lang="es" aria-label="Español">🇬🇹</button>
+      <button type="button" class="toggle" id="lang-toggle" role="switch" aria-checked="false" aria-label="Idioma: español o português"><span class="toggle-knob" aria-hidden="true"></span></button>
+      <button type="button" class="switch-flag" data-flag-lang="pt" aria-label="Português">🇧🇷</button>
     </div>
-    <button type="button" class="theme-btn" id="theme-toggle"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noite</span></button>
+    <div class="switch-group" role="group" aria-label="Tema">
+      <button type="button" class="switch-flag" data-flag-theme="day" aria-label="Dia">☀️</button>
+      <button type="button" class="toggle" id="theme-toggle" role="switch" aria-checked="false" aria-label="Modo noturno"><span class="toggle-knob" aria-hidden="true"></span></button>
+      <button type="button" class="switch-flag" data-flag-theme="night" aria-label="Noite">🌙</button>
+    </div>
   </div>
 
   <header class="hero">

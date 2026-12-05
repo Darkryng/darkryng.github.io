@@ -106,25 +106,54 @@ code {
   margin: 0 auto;
   padding: 14px 16px 0;
 }
-.lang-switch { display: flex; gap: 4px; }
-.lang-btn, .theme-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 11px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 13px;
+/* --- interruptores estilo iOS (foto de referência): trilho em pílula,
+   botão redondo branco com sombra que desliza de um lado para o outro.
+   Idioma: 🇬🇹 à esquerda = espanhol, 🇧🇷 à direita = português.
+   Tema: ☀️ à esquerda = dia, 🌙 à direita = noite.
+   A bandeira / o ícone ativo fica em destaque; o inativo fica apagado.
+   Sem ✓, sem bandeira da Espanha. --- */
+.switch-group { display: inline-flex; align-items: center; gap: 8px; }
+.switch-flag {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font-size: 20px;
+  line-height: 1;
   cursor: pointer;
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
 }
-.lang-btn .lang-check { visibility: hidden; width: 1em; color: var(--accent); font-weight: 700; }
-.lang-btn.active { color: var(--ink); border-color: var(--line); background: var(--panel); }
-.lang-btn.active .lang-check { visibility: visible; }
-.lang-btn:not(.active) .lang-check { visibility: hidden; }
-.theme-btn { border-color: var(--line); color: var(--ink); }
-.theme-btn .theme-icon { font-size: 15px; }
+.switch-flag.active { opacity: 1; filter: none; transform: scale(1.18); }
+.toggle {
+  width: 64px;
+  height: 36px;
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  padding: 0;
+  position: relative;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.25s ease;
+}
+.toggle.is-on { background: var(--accent); }
+.toggle-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease;
+}
+.toggle.is-on .toggle-knob { transform: translateX(28px); }
+.toggle:focus-visible, .switch-flag:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
 
 /* --- marca --- */
 .wordmark {

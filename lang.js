@@ -223,16 +223,19 @@
 
   function applyTheme() {
     var theme = getTheme();
+    var isNight = theme === "night";
     document.documentElement.setAttribute("data-theme", theme);
     var btn = document.getElementById("theme-toggle");
     if (btn) {
-      btn.setAttribute("aria-label", theme === "night" ? t("theme_to_day") : t("theme_to_night"));
-      var icon = btn.querySelector(".theme-icon");
-      var label = btn.querySelector(".theme-label");
-      if (icon) icon.textContent = theme === "night" ? "☀" : "☾";
-      if (label) label.textContent = theme === "night" ? t("theme_day") : t("theme_night");
-      btn.classList.toggle("is-night", theme === "night");
+      // Interruptor iOS: botão à esquerda = dia, à direita = noite.
+      btn.classList.toggle("is-on", isNight);
+      btn.setAttribute("aria-checked", isNight ? "true" : "false");
+      btn.setAttribute("aria-label", isNight ? t("theme_to_day") : t("theme_to_night"));
     }
+    document.querySelectorAll("[data-flag-theme]").forEach(function (flag) {
+      var active = flag.getAttribute("data-flag-theme") === theme;
+      flag.classList.toggle("active", active);
+    });
   }
 
   function applyLang() {
@@ -250,14 +253,16 @@
     document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
       el.innerHTML = t(el.getAttribute("data-i18n-html"));
     });
-    document.querySelectorAll("[data-lang]").forEach(function (btn) {
-      var active = btn.getAttribute("data-lang") === lang;
-      btn.classList.toggle("active", active);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
-      // Robustez: só o idioma ativo tem ✓ no texto. Sem depender só do CSS,
-      // o outro botão fica com o espaço do check vazio, nunca com ✓.
-      var check = btn.querySelector(".lang-check");
-      if (check) check.textContent = active ? "✓" : "";
+    // Interruptor de idioma estilo iOS: 🇬🇹 à esquerda = espanhol,
+    // 🇧🇷 à direita = português. O botão desliza; não há mais ✓.
+    var langToggle = document.getElementById("lang-toggle");
+    if (langToggle) {
+      langToggle.classList.toggle("is-on", lang === "pt");
+      langToggle.setAttribute("aria-checked", lang === "pt" ? "true" : "false");
+    }
+    document.querySelectorAll("[data-flag-lang]").forEach(function (flag) {
+      var active = flag.getAttribute("data-flag-lang") === lang;
+      flag.classList.toggle("active", active);
     });
     applyTheme();
     document.dispatchEvent(new CustomEvent("historitas-lang-change", { detail: { lang: lang } }));
@@ -281,15 +286,28 @@
   document.documentElement.lang = getLang() === "pt" ? "pt-BR" : "es";
 
   function wire() {
-    document.querySelectorAll("[data-lang]").forEach(function (btn) {
-      btn.addEventListener("click", function () { setLang(btn.getAttribute("data-lang")); });
+    var langToggle = document.getElementById("lang-toggle");
+    if (langToggle) {
+      // Tocar no interruptor alterna o idioma; tocar numa bandeira
+      // escolhe direto aquele idioma (🇬🇹 = espanhol, 🇧🇷 = português).
+      langToggle.addEventListener("click", function () {
+        setLang(getLang() === "pt" ? "es" : "pt");
+      });
+    }
+    document.querySelectorAll("[data-flag-lang]").forEach(function (flag) {
+      flag.addEventListener("click", function () { setLang(flag.getAttribute("data-flag-lang")); });
     });
     var themeBtn = document.getElementById("theme-toggle");
     if (themeBtn) {
+      // Tocar no interruptor alterna dia/noite; tocar no sol ou na lua
+      // escolhe direto (☀️ = dia, 🌙 = noite).
       themeBtn.addEventListener("click", function () {
         setTheme(getTheme() === "night" ? "day" : "night");
       });
     }
+    document.querySelectorAll("[data-flag-theme]").forEach(function (flag) {
+      flag.addEventListener("click", function () { setTheme(flag.getAttribute("data-flag-theme")); });
+    });
     applyLang();
   }
 
