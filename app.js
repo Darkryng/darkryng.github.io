@@ -1,25 +1,5 @@
-// Histórias de Ninar — lê stories.json e toca os áudios do repositório.
+// Historias para dormir — lee stories.json y reproduce los audios del repositorio.
 (function () {
-  var tabs = document.querySelectorAll(".tab");
-  var panels = {
-    listen: document.getElementById("panel-listen"),
-    add: document.getElementById("panel-add"),
-  };
-
-  tabs.forEach(function (tab) {
-    tab.addEventListener("click", function () {
-      tabs.forEach(function (t) {
-        t.classList.remove("active");
-        t.setAttribute("aria-selected", "false");
-      });
-      tab.classList.add("active");
-      tab.setAttribute("aria-selected", "true");
-      Object.keys(panels).forEach(function (key) {
-        panels[key].classList.toggle("active", key === tab.dataset.tab);
-      });
-    });
-  });
-
   var audio = document.getElementById("audio");
   var playPauseBtn = document.getElementById("play-pause");
   var progress = document.getElementById("progress");
@@ -77,13 +57,13 @@
       if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
       var minutes = parseInt(btn.dataset.minutes, 10);
       if (!minutes) {
-        timerStatus.textContent = "Timer desligado.";
+        timerStatus.textContent = "Temporizador apagado.";
         return;
       }
-      timerStatus.textContent = "O áudio vai parar em " + minutes + " min. Boa noite 💜";
+      timerStatus.textContent = "El audio se detendrá en " + minutes + " min. Buenas noches 💜";
       sleepTimerId = setTimeout(function () {
         audio.pause();
-        timerStatus.textContent = "Timer desligado — hora de dormir 😴";
+        timerStatus.textContent = "Temporizador apagado — hora de dormir 😴";
       }, minutes * 60 * 1000);
     });
   });
@@ -92,7 +72,7 @@
     .then(function (res) { return res.json(); })
     .then(function (data) {
       var stories = (data && data.stories) || [];
-      if (!stories.length) return; // empty state stays visible
+      if (!stories.length) return; // el estado vacío sigue visible
       emptyState.hidden = true;
       listEl.hidden = false;
       player.hidden = false;
@@ -120,6 +100,6 @@
       });
     })
     .catch(function () {
-      // Se stories.json não carregar, mantém o estado vazio.
+      // Si stories.json no carga, se mantiene el estado vacío.
     });
 })();

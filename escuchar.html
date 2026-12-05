@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historias para dormir — para ti</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Guardia: solo Meli (meli_auth) o Gabriel (gabriel_auth) pueden entrar.
+    // Sin ninguna de las dos, vuelve a la puerta de entrada.
+    (function () {
+      try {
+        if (sessionStorage.getItem("meli_auth") !== "1" && sessionStorage.getItem("gabriel_auth") !== "1") {
+          window.location.replace("index.html");
+        }
+      } catch (e) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true">✦ &nbsp;· &nbsp;✧ &nbsp;· &nbsp;✦ &nbsp;· &nbsp;★ &nbsp;· &nbsp;✧</div>
+
+  <header class="hero">
+    <div class="moon" aria-hidden="true">🌙</div>
+    <h1>Historias para dormir</h1>
+    <p class="subtitle">Grabadas con cariño por Gabriel,<br>para que las escuches cuando él no pueda contarlas.</p>
+  </header>
+
+  <main>
+    <section id="panel-listen" class="panel active">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-moon" aria-hidden="true">🌙✨</div>
+        <h2>Aún no hay ninguna historia</h2>
+        <p>Gabriel añadirá la primera pronto.<br>Vuelve aquí cuando vayas a dormir 💜</p>
+      </div>
+
+      <ul id="story-list" class="story-list" hidden></ul>
+
+      <div id="player" class="player" hidden>
+        <p class="now-playing">Sonando ahora</p>
+        <h2 id="player-title">—</h2>
+        <audio id="audio" preload="metadata"></audio>
+
+        <div class="progress-wrap">
+          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la historia">
+          <div class="time-row">
+            <span id="current-time">0:00</span>
+            <span id="duration">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="rewind" class="control-btn" type="button" aria-label="Retroceder 15 segundos">⏪ 15s</button>
+          <button id="play-pause" class="play-btn" type="button" aria-label="Reproducir o pausar">▶️</button>
+          <button id="forward" class="control-btn" type="button" aria-label="Adelantar 15 segundos">15s ⏩</button>
+        </div>
+
+        <div class="sleep-timer">
+          <p>Temporizador para dormir 😴</p>
+          <div class="timer-buttons">
+            <button type="button" data-minutes="10">10 min</button>
+            <button type="button" data-minutes="20">20 min</button>
+            <button type="button" data-minutes="30">30 min</button>
+            <button type="button" data-minutes="0" class="timer-off">Apagar</button>
+          </div>
+          <p id="timer-status" class="timer-status">Temporizador apagado.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hecho con amor, por Gabriel 🌙💜</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

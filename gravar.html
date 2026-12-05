@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gravar história — Histórias de Ninar</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Guardia: só o Gabriel (gabriel_auth) pode entrar aqui.
+    // Só com a senha da Meli, ou sem senha nenhuma, volta para a porta de entrada.
+    (function () {
+      try {
+        if (sessionStorage.getItem("gabriel_auth") !== "1") {
+          window.location.replace("index.html");
+        }
+      } catch (e) {
+        window.location.replace("index.html");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="stars" aria-hidden="true">✦ &nbsp;· &nbsp;✧ &nbsp;· &nbsp;✦ &nbsp;· &nbsp;★ &nbsp;· &nbsp;✧</div>
+
+  <header class="hero">
+    <div class="moon" aria-hidden="true">🎙️</div>
+    <h1>Gravar história</h1>
+    <p class="subtitle">Grave com carinho, Gabriel.<br>Quando salvar, a história já aparece na página da Meli.</p>
+    <p><a class="link-btn" href="escuchar.html">💤 Ver página da Meli / Ouvir historinhas</a></p>
+  </header>
+
+  <main>
+    <!-- Token do GitHub -->
+    <section id="token-card" class="card">
+      <h2>🔑 Acesso ao GitHub</h2>
+      <p id="token-status">Para salvar no repositório, o site precisa de um token do GitHub, guardado só neste navegador.</p>
+      <div id="token-form">
+        <ol class="steps">
+          <li>Abra <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens?type=beta</a></li>
+          <li>Clique em <strong>Generate new token</strong> (token fine-grained).</li>
+          <li>Em <strong>Repository access</strong>, escolha <strong>Only select repositories</strong> e marque <strong>darkryng.github.io</strong>.</li>
+          <li>Em <strong>Permissions → Repository permissions → Contents</strong>, escolha <strong>Read and write</strong>.</li>
+          <li>Gere o token, copie e cole abaixo. Ele fica guardado só neste navegador, e nunca é enviado para outro lugar além do api.github.com.</li>
+        </ol>
+        <label class="field-label" for="token-input">Token do GitHub (começa com github_pat_…)</label>
+        <input id="token-input" type="password" autocomplete="off" placeholder="github_pat_…">
+        <button id="token-save" class="btn" type="button">Salvar token neste navegador</button>
+      </div>
+      <div id="token-saved" hidden>
+        <p>✅ Token salvo neste navegador.</p>
+        <button id="token-remove" class="btn btn-secondary" type="button">Trocar / remover token</button>
+      </div>
+      <p id="token-error" class="error-text" hidden></p>
+    </section>
+
+    <!-- Gravação -->
+    <section class="card">
+      <h2>🎙️ Nova história</h2>
+
+      <label class="field-label" for="story-title">Título da história</label>
+      <input id="story-title" type="text" placeholder="Ex.: A história da lua sonolenta" maxlength="120">
+
+      <div class="record-box">
+        <p class="record-timer" id="record-timer">00:00</p>
+        <p id="record-status" class="record-status">Pronto para gravar.</p>
+        <div class="record-buttons">
+          <button id="btn-start" class="btn record-btn" type="button">● Começar a gravar</button>
+          <button id="btn-stop" class="btn btn-secondary" type="button" disabled>■ Parar</button>
+        </div>
+        <p class="note">Permita o acesso ao microfone quando o navegador pedir.</p>
+      </div>
+
+      <div class="divider">ou</div>
+
+      <label class="field-label" for="file-input">Escolher um arquivo de áudio pronto (.mp3, .m4a, .webm)</label>
+      <input id="file-input" type="file" accept=".mp3,.m4a,.webm,audio/*">
+
+      <div id="preview-box" class="preview-box" hidden>
+        <p><strong>Prévia:</strong> <span id="preview-name">—</span></p>
+        <audio id="preview-audio" controls preload="metadata"></audio>
+      </div>
+
+      <button id="btn-save" class="btn btn-big" type="button" disabled>💾 Salvar história</button>
+      <p id="save-status" class="save-status"></p>
+      <p id="save-error" class="error-text" hidden></p>
+    </section>
+
+    <section class="card">
+      <h2>Como funciona</h2>
+      <ol class="steps">
+        <li>Grave ou escolha um áudio e coloque o título.</li>
+        <li>Clique em <strong>Salvar história</strong>.</li>
+        <li>O site envia o áudio para a pasta <code>audios/</code> do repositório <code>darkryng.github.io</code> e atualiza o <code>stories.json</code>.</li>
+        <li>Em alguns minutos, a história aparece na página da Meli. 💜</li>
+      </ol>
+      <p class="note">Dica: o nome do arquivo não pode ter espaços nem acentos — o site cria o nome sozinho a partir do título.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Feito com amor, pelo Gabriel 🌙💜</p>
+  </footer>
+
+  <script src="gravar.js"></script>
+</body>
+</html>
