@@ -7,6 +7,16 @@
 
   var audio = document.getElementById("audio");
   var playPauseBtn = document.getElementById("play-pause");
+
+  // Link de volta para a página do Gabriel: só aparece para ele.
+  // Quem entrou com a senha da Meli (só meli_auth) nunca vê esse link:
+  // ele fica com hidden e não deixa rastro na página dela.
+  try {
+    if (sessionStorage.getItem("gabriel_auth") === "1") {
+      var gabrielLink = document.getElementById("link-gabriel");
+      if (gabrielLink) gabrielLink.hidden = false;
+    }
+  } catch (e) {}
   var progress = document.getElementById("progress");
   var currentTimeEl = document.getElementById("current-time");
   var durationEl = document.getElementById("duration");

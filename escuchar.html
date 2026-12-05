@@ -75,6 +75,11 @@
     <span class="moon-mark" aria-hidden="true">🌙</span>
     <h1>Historitas</h1>
     <p class="subtitle" data-i18n-html="listen_subtitle_html">Cuentos para dormir, grabados por Gabriel<br>para ti, con cariño.</p>
+    <!-- Link de volta para a página do Gabriel: escondido por padrão.
+         O app.js só o mostra quando quem entrou foi o Gabriel
+         (sessionStorage gabriel_auth === "1"). Para a Meli, que entra
+         só com meli_auth, ele continua invisível — sem nenhum rastro. -->
+    <p><a id="link-gabriel" class="link-btn link-btn-subtle" href="gravar.html" data-i18n="link_gabriel" hidden>🎙️ Volver a mi página</a></p>
   </header>
 
   <main>
