@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórias de Ninar — para você</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true">✦ &nbsp;· &nbsp;✧ &nbsp;· &nbsp;✦ &nbsp;· &nbsp;★ &nbsp;· &nbsp;✧</div>
+
+  <header class="hero">
+    <div class="moon" aria-hidden="true">🌙</div>
+    <h1>Histórias de Ninar</h1>
+    <p class="subtitle">Gravadas com carinho pelo Gabriel,<br>para você ouvir quando ele não puder contar.</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Seções do app">
+    <button id="tab-listen" class="tab active" role="tab" aria-selected="true" data-tab="listen">💤 Ouvir historinhas</button>
+    <button id="tab-add" class="tab" role="tab" aria-selected="false" data-tab="add">➕ Adicionar história</button>
+  </nav>
+
+  <main>
+    <!-- Aba: Ouvir -->
+    <section id="panel-listen" class="panel active" role="tabpanel" aria-labelledby="tab-listen">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-moon" aria-hidden="true">🌙✨</div>
+        <h2>Nenhuma historinha ainda</h2>
+        <p>O Gabriel vai adicionar a primeira em breve.<br>Volta aqui quando for dormir 💜</p>
+      </div>
+
+      <ul id="story-list" class="story-list" hidden></ul>
+
+      <div id="player" class="player" hidden>
+        <p class="now-playing">Tocando agora</p>
+        <h2 id="player-title">—</h2>
+        <audio id="audio" preload="metadata"></audio>
+
+        <div class="progress-wrap">
+          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Progresso da história">
+          <div class="time-row">
+            <span id="current-time">0:00</span>
+            <span id="duration">0:00</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="rewind" class="control-btn" type="button" aria-label="Voltar 15 segundos">⏪ 15s</button>
+          <button id="play-pause" class="play-btn" type="button" aria-label="Tocar ou pausar">▶️</button>
+          <button id="forward" class="control-btn" type="button" aria-label="Avançar 15 segundos">15s ⏩</button>
+        </div>
+
+        <div class="sleep-timer">
+          <p>Timer de soninho 😴</p>
+          <div class="timer-buttons">
+            <button type="button" data-minutes="10">10 min</button>
+            <button type="button" data-minutes="20">20 min</button>
+            <button type="button" data-minutes="30">30 min</button>
+            <button type="button" data-minutes="0" class="timer-off">Desligar</button>
+          </div>
+          <p id="timer-status" class="timer-status">Timer desligado.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aba: Adicionar -->
+    <section id="panel-add" class="panel" role="tabpanel" aria-labelledby="tab-add">
+      <div class="add-card">
+        <h2>Como o Gabriel adiciona uma história</h2>
+        <p>
+          Para a historinha aparecer no seu celular, ela precisa ficar guardada
+          neste repositório do GitHub — <strong>não basta subir o áudio aqui
+          nesta página</strong>, porque o que é enviado só nesta página não é
+          enviado para o seu celular.
+        </p>
+        <ol class="steps">
+          <li><strong>1.</strong> Grave o áudio e salve como <code>.mp3</code> ou <code>.m4a</code>.</li>
+          <li><strong>2.</strong> Envie o arquivo para a pasta <code>audios/</code> deste repositório no GitHub.</li>
+          <li><strong>3.</strong> Adicione uma entrada no arquivo <code>stories.json</code>, assim:</li>
+        </ol>
+        <pre class="code-sample">{
+  "title": "A história da lua sonolenta",
+  "file": "audios/lua-sonolenta.mp3"
+}</pre>
+        <ol class="steps" start="4">
+          <li><strong>4.</strong> Faça o commit. O GitHub Pages atualiza o site.</li>
+          <li><strong>5.</strong> Abra este link de novo e a historinha já vai estar na lista. 💜</li>
+        </ol>
+        <p class="note">
+          Dica: o nome do arquivo não pode ter espaços nem acentos — use
+          traços, por exemplo <code>lua-sonolenta.mp3</code>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Feito com amor, pelo Gabriel 🌙💜</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
