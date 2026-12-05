@@ -21,35 +21,53 @@
   </script>
 </head>
 <body class="meli-page">
+  <!-- Conejitos lindos: uno sentado escuchando y uno dormido acurrucado.
+       Cuerpos completos, orejas redondeadas, ojos cerrados felices.
+       Solo en la página de Meli, abajo en las esquinas, en rosa suave. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="bunny" viewBox="0 0 100 130">
-      <g fill="currentColor">
-        <ellipse cx="35" cy="34" rx="11" ry="30" transform="rotate(-8 35 34)"/>
-        <ellipse cx="65" cy="34" rx="11" ry="30" transform="rotate(8 65 34)"/>
-        <ellipse cx="50" cy="88" rx="36" ry="32"/>
-      </g>
-      <ellipse cx="35" cy="36" rx="5" ry="18" fill="#fff" opacity=".55" transform="rotate(-8 35 36)"/>
-      <ellipse cx="65" cy="36" rx="5" ry="18" fill="#fff" opacity=".55" transform="rotate(8 65 36)"/>
-      <circle cx="38" cy="82" r="3.5" fill="#5e1f3f"/>
-      <circle cx="62" cy="82" r="3.5" fill="#5e1f3f"/>
+    <symbol id="bunny-sit" viewBox="0 0 120 160">
+      <ellipse cx="44" cy="22" rx="10" ry="28" fill="currentColor"/>
+      <ellipse cx="76" cy="22" rx="10" ry="28" fill="currentColor"/>
+      <ellipse cx="44" cy="24" rx="5" ry="18" fill="#fff" opacity=".55"/>
+      <ellipse cx="76" cy="24" rx="5" ry="18" fill="#fff" opacity=".55"/>
+      <ellipse cx="60" cy="122" rx="38" ry="38" fill="currentColor"/>
+      <ellipse cx="60" cy="126" rx="22" ry="24" fill="#fff" opacity=".35"/>
+      <circle cx="60" cy="58" r="28" fill="currentColor"/>
+      <path d="M 46 58 q 6 6 12 0" fill="none" stroke="#5e1f3f" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M 62 58 q 6 6 12 0" fill="none" stroke="#5e1f3f" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="60" cy="68" r="3.5" fill="#c24b7c"/>
+      <path d="M 60 72 q 0 4 -4 4 M 60 72 q 0 4 4 4" fill="none" stroke="#5e1f3f" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="45" cy="152" rx="10" ry="6" fill="#fff" opacity=".5"/>
+      <ellipse cx="75" cy="152" rx="10" ry="6" fill="#fff" opacity=".5"/>
+    </symbol>
+    <symbol id="bunny-sleep" viewBox="0 0 170 110">
+      <circle cx="26" cy="62" r="10" fill="#fff" opacity=".6"/>
+      <ellipse cx="82" cy="72" rx="60" ry="30" fill="currentColor"/>
+      <ellipse cx="106" cy="30" rx="8" ry="26" fill="currentColor" transform="rotate(-38 106 30)"/>
+      <ellipse cx="121" cy="28" rx="8" ry="26" fill="currentColor" transform="rotate(-22 121 28)"/>
+      <ellipse cx="106" cy="32" rx="4" ry="16" fill="#fff" opacity=".55" transform="rotate(-38 106 32)"/>
+      <ellipse cx="121" cy="30" rx="4" ry="16" fill="#fff" opacity=".55" transform="rotate(-22 121 30)"/>
+      <circle cx="128" cy="52" r="24" fill="currentColor"/>
+      <path d="M 120 52 q 5 5 10 0" fill="none" stroke="#5e1f3f" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="150" cy="54" r="3.5" fill="#c24b7c"/>
+      <ellipse cx="100" cy="96" rx="12" ry="5" fill="#fff" opacity=".4"/>
     </symbol>
   </svg>
   <div class="bunnies" aria-hidden="true">
-    <svg class="bunny b1"><use href="#bunny"/></svg>
-    <svg class="bunny b2"><use href="#bunny"/></svg>
-    <svg class="bunny b3"><use href="#bunny"/></svg>
+    <svg class="bunny b-sit"><use href="#bunny-sit"/></svg>
+    <svg class="bunny b-sleep"><use href="#bunny-sleep"/></svg>
   </div>
 
   <div class="top-bar">
     <div class="lang-switch" role="group" aria-label="Idioma">
       <button type="button" class="lang-btn" data-lang="es"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇪🇸</span> Español</button>
-      <button type="button" class="lang-btn" data-lang="pt"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇧🇷</span> Português</button>
+      <button type="button" class="lang-btn" data-lang="pt"><span class="lang-check" aria-hidden="true"></span><span aria-hidden="true">🇧🇷</span> Português</button>
     </div>
     <button type="button" class="theme-btn" id="theme-toggle"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noche</span></button>
   </div>
 
   <header class="hero">
-    <span class="moon-mark" aria-hidden="true">☾</span>
+    <span class="moon-mark" aria-hidden="true">🌙</span>
     <h1>Historitas</h1>
     <p class="subtitle" data-i18n-html="listen_subtitle_html">Cuentos para dormir, grabados por Gabriel<br>para ti, con cariño.</p>
   </header>
@@ -57,7 +75,7 @@
   <main>
     <section id="panel-listen" class="panel active">
       <div id="empty-state" class="empty-state">
-        <div class="empty-moon" aria-hidden="true">☾</div>
+        <div class="empty-moon" aria-hidden="true">🌙</div>
         <h2 data-i18n="empty_title">Aún no hay ningún cuento</h2>
         <p data-i18n-html="empty_text_html">Gabriel va a grabar el primero pronto.<br>Vuelve por aquí cuando vayas a dormir.</p>
       </div>
@@ -65,7 +83,7 @@
       <ul id="story-list" class="story-list" hidden></ul>
 
       <div id="player" class="player" hidden>
-        <p class="now-playing" data-i18n="now_playing">Sonando ahora</p>
+        <p class="now-playing" data-i18n="now_playing">🎧 Sonando ahora</p>
         <h2 id="player-title">—</h2>
         <audio id="audio" preload="metadata"></audio>
 
@@ -84,7 +102,7 @@
         </div>
 
         <div class="sleep-timer">
-          <p data-i18n="timer_title">Temporizador para dormir</p>
+          <p data-i18n="timer_title">😴 Temporizador para dormir</p>
           <div class="timer-buttons">
             <button type="button" data-minutes="10">10 min</button>
             <button type="button" data-minutes="20">20 min</button>
@@ -98,7 +116,7 @@
   </main>
 
   <footer>
-    <p data-i18n="footer">Hecho a mano, con cariño, por Gabriel</p>
+    <p data-i18n="footer">Con cariño, Gabriel.</p>
   </footer>
 
   <script src="app.js"></script>
