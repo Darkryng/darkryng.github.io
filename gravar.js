@@ -26,6 +26,10 @@
   var previewAudio = document.getElementById("preview-audio");
   var saveStatus = document.getElementById("save-status");
   var saveError = document.getElementById("save-error");
+  var savedListEl = document.getElementById("saved-list");
+  var savedStatusEl = document.getElementById("saved-status");
+  var savedErrorEl = document.getElementById("saved-error");
+  var deleting = false;
   var tokenInput = document.getElementById("token-input");
   var tokenForm = document.getElementById("token-form");
   var tokenSaved = document.getElementById("token-saved");
@@ -71,11 +75,13 @@
     tokenInput.value = "";
     tokenError.hidden = true;
     refreshTokenUI();
+    renderSavedList();
   });
 
   document.getElementById("token-remove").addEventListener("click", function () {
     try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
     refreshTokenUI();
+    renderSavedList();
     tokenInput.focus();
   });
 
@@ -111,6 +117,7 @@
   document.addEventListener("historitas-lang-change", function () {
     // Textos estáticos ya los actualiza lang.js; los dinámicos, aquí.
     if (!saving) renderRecordStatus();
+    if (!deleting) renderSavedList();
   });
 
   titleInput.addEventListener("input", updateSaveButton);
@@ -299,6 +306,7 @@
         recordStatusEl.textContent = t("record_next");
         saving = false;
         updateSaveButton();
+        renderSavedList();
       })
       .catch(function (err) {
         saving = false;
@@ -308,6 +316,157 @@
       });
   });
 
+  // --- Histórias salvas: lista + excluir (só nesta página) ---
+  // A lista vem do stories.json público; excluir precisa do token, usa
+  // a mesma API do salvar e apaga a entrada da lista E o áudio.
+  function apiPath(path) {
+    return encodeURIComponent(path).replace(/%2F/g, "/");
+  }
+
+  function showSavedError(msg) {
+    savedErrorEl.textContent = msg;
+    savedErrorEl.hidden = false;
+  }
+
+  function renderSavedList() {
+    if (!savedListEl || !savedStatusEl) return;
+    savedErrorEl.hidden = true;
+    savedListEl.hidden = true;
+    savedListEl.innerHTML = "";
+    var token = getToken();
+    if (!token) {
+      savedStatusEl.textContent = t("saved_need_token");
+      return;
+    }
+    savedStatusEl.textContent = t("saved_loading");
+    // Lista lida pela API do GitHub (mesmo fluxo do salvar), com o
+    // token: reflete o repositório na hora, sem esperar o Pages atualizar.
+    githubFetch("stories.json", token, { method: "GET" })
+      .then(function (res) {
+        if (res.status === 404) return [];
+        if (!res.ok) throw new Error(t("saved_err_list", { s: res.status }));
+        return res.json().then(function (data) {
+          var text = "";
+          try { text = atob(String(data.content || "").replace(/\n/g, "")); } catch (e) { text = '{"stories":[]}'; }
+          var parsed = JSON.parse(text || '{"stories":[]}');
+          return parsed.stories || [];
+        });
+      })
+      .then(function (stories) {
+        if (!stories.length) {
+          savedStatusEl.textContent = t("saved_empty");
+          return;
+        }
+        savedStatusEl.textContent = "";
+        stories.forEach(function (story) {
+          var li = document.createElement("li");
+          var titleSpan = document.createElement("span");
+          titleSpan.className = "saved-title";
+          titleSpan.textContent = story.title || story.file || "?";
+          li.appendChild(titleSpan);
+          if (story.date) {
+            var dateSpan = document.createElement("span");
+            dateSpan.className = "saved-date";
+            dateSpan.textContent = story.date;
+            li.appendChild(dateSpan);
+          }
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "delete-btn";
+          btn.textContent = t("delete_btn");
+          btn.addEventListener("click", function () { deleteStory(story); });
+          li.appendChild(btn);
+          savedListEl.appendChild(li);
+        });
+        savedListEl.hidden = false;
+      })
+      .catch(function (err) {
+        savedStatusEl.textContent = "";
+        showSavedError(err && err.message ? err.message : t("delete_err"));
+      });
+  }
+
+  function deleteStory(story) {
+    if (deleting) return;
+    var title = story.title || story.file || "?";
+    if (!window.confirm(t("delete_confirm", { title: title }))) return;
+    var token = getToken();
+    if (!token) {
+      showSavedError(t("delete_err_token"));
+      document.getElementById("token-card").scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    deleting = true;
+    // Se a lista for atualizada mas o áudio não for apagado, isso
+    // vira um estado parcial (e não um erro total): a história já
+    // saiu da lista, só o arquivo ficou para trás.
+    var audioFailed = false;
+    savedErrorEl.hidden = true;
+    savedStatusEl.textContent = t("delete_deleting", { title: title });
+    // 1) Lê a lista atual (com o sha) para remover só esta entrada.
+    githubFetch("stories.json", token, { method: "GET" })
+      .then(function (res) {
+        if (res.status === 404) throw new Error(t("delete_err"));
+        if (!res.ok) throw new Error(t("saved_err_list", { s: res.status }));
+        return res.json().then(function (data) {
+          var text = "";
+          try { text = atob(String(data.content || "").replace(/\n/g, "")); } catch (e) { text = '{"stories":[]}'; }
+          var parsed = JSON.parse(text || '{"stories":[]}');
+          return { sha: data.sha, stories: parsed.stories || [] };
+        });
+      })
+      .then(function (current) {
+        var remaining = current.stories.filter(function (s) { return s.file !== story.file; });
+        var newContent = JSON.stringify({ stories: remaining }, null, 2) + "\n";
+        var body = { message: "Exclui história: " + title, content: btoa(unescape(encodeURIComponent(newContent))), branch: BRANCH };
+        if (current.sha) body.sha = current.sha;
+        // 2) Atualiza a lista sem esta história.
+        return githubFetch("stories.json", token, { method: "PUT", body: JSON.stringify(body) })
+          .then(function (res) {
+            if (res.status === 401 || res.status === 403) throw new Error(t("delete_err_token"));
+            if (!res.ok) throw new Error(t("delete_err"));
+            return res.json();
+          });
+      })
+      .then(function () {
+        // 3) Apaga o áudio do repositório (se já não existir, segue em frente).
+        // Erro aqui não desfaz a lista já atualizada: marca parcial.
+        if (!story.file) return null;
+        return githubFetch(apiPath(story.file), token, { method: "GET" })
+          .then(function (res) {
+            if (res.status === 404) return null;
+            if (!res.ok) throw new Error(t("delete_err"));
+            return res.json();
+          })
+          .then(function (data) {
+            if (!data) return null;
+            return githubFetch(apiPath(story.file), token, {
+              method: "DELETE",
+              body: JSON.stringify({ message: "Exclui áudio: " + title, sha: data.sha, branch: BRANCH })
+            }).then(function (res) {
+              if (res.status === 404) return null;
+              if (!res.ok) throw new Error(t("delete_err"));
+              return res.json();
+            });
+          })
+          .catch(function () {
+            audioFailed = true;
+            return null;
+          });
+      })
+      .then(function () {
+        deleting = false;
+        savedStatusEl.textContent = audioFailed ? t("delete_partial") : t("delete_done");
+        renderSavedList();
+      })
+      .catch(function (err) {
+        deleting = false;
+        savedStatusEl.textContent = "";
+        showSavedError(err && err.message ? err.message : t("delete_err"));
+      });
+  }
+
   refreshTokenUI();
   updateSaveButton();
+  renderSavedList();
 })();

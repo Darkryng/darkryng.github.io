@@ -231,6 +231,23 @@ html[data-theme="night"] .bunny { color: #8a5578; opacity: 0.3; }
 .story-list li button:hover,
 .story-list li button.playing { background: var(--accent); color: var(--accent-ink); font-weight: 700; border-color: var(--accent); }
 
+/* --- lista de histórias salvas (página de gravar) --- */
+.saved-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.saved-list li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 16px;
+  border: 1px solid var(--line); background: var(--panel);
+}
+.saved-list .saved-title { flex: 1; font-family: Georgia, serif; font-style: italic; font-size: 16px; }
+.saved-list .saved-date { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.delete-btn {
+  padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--danger); color: var(--danger);
+  background: transparent; font-size: 14px; white-space: nowrap;
+}
+.delete-btn:hover { background: var(--danger); color: #fff; }
+.delete-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
 /* --- player --- */
 .player { text-align: center; }
 .now-playing { margin: 0; color: var(--gold); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }

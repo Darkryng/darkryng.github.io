@@ -99,7 +99,19 @@
       save_err_update_list: "El audio se envió, pero no pude actualizar la lista (error {s}). Intenta guardar de nuevo.",
       save_err_token_perm_list: "Token inválido o sin permiso para actualizar la lista.",
       save_err_read_audio: "No pude leer el audio.",
-      save_err_generic: "Error al guardar. Revisa la conexión e inténtalo de nuevo."
+      save_err_generic: "Error al guardar. Revisa la conexión e inténtalo de nuevo.",
+      saved_title: "🗑️ Cuentos guardados",
+      saved_empty: "Aún no hay ningún cuento guardado.",
+      saved_loading: "Cargando cuentos…",
+      saved_need_token: "Guarda tu token de GitHub arriba para ver y borrar cuentos.",
+      saved_err_list: "No pude cargar la lista de cuentos (error {s}).",
+      delete_btn: "Excluir",
+      delete_confirm: "¿Borrar “{title}”? Se elimina de la lista y el audio se borra del repositorio. No se puede deshacer.",
+      delete_deleting: "Borrando “{title}”…",
+      delete_done: "Cuento borrado. Ya no aparece en la página de Meli (puede tardar unos minutos en actualizarse).",
+      delete_partial: "El cuento salió de la lista, pero no pude borrar el audio del repositorio. Inténtalo de nuevo más tarde.",
+      delete_err: "No pude borrar el cuento. Revisa la conexión e inténtalo de nuevo.",
+      delete_err_token: "Falta el token de GitHub. Pega el token en la sección “Acceso a GitHub” de arriba e inténtalo de nuevo."
     },
     pt: {
       page_title_gate: "Historitas",
@@ -187,7 +199,19 @@
       save_err_update_list: "O áudio foi enviado, mas não consegui atualizar a lista (erro {s}). Tente salvar de novo.",
       save_err_token_perm_list: "Token inválido ou sem permissão para atualizar a lista.",
       save_err_read_audio: "Não consegui ler o áudio.",
-      save_err_generic: "Erro ao salvar. Verifique a conexão e tente de novo."
+      save_err_generic: "Erro ao salvar. Verifique a conexão e tente de novo.",
+      saved_title: "🗑️ Histórias salvas",
+      saved_empty: "Ainda não há nenhuma história salva.",
+      saved_loading: "Carregando histórias…",
+      saved_need_token: "Salve seu token do GitHub acima para ver e excluir histórias.",
+      saved_err_list: "Não consegui carregar a lista de histórias (erro {s}).",
+      delete_btn: "Excluir",
+      delete_confirm: "Excluir “{title}”? Ela sai da lista e o áudio é apagado do repositório. Não dá para desfazer.",
+      delete_deleting: "Excluindo “{title}”…",
+      delete_done: "História excluída. Ela já não aparece na página da Meli (pode levar alguns minutos para o site atualizar).",
+      delete_partial: "A história saiu da lista, mas não consegui apagar o áudio do repositório. Tente de novo mais tarde.",
+      delete_err: "Não consegui excluir a história. Verifique a conexão e tente de novo.",
+      delete_err_token: "Falta o token do GitHub. Cole o token na seção “Acesso ao GitHub” acima e tente de novo."
     }
   };
 
