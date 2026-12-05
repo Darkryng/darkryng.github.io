@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="page_title_listen">Historitas — para Meli</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="lang.js"></script>
+  <link rel="stylesheet" href="styles.css?v=20261205-2">
+  <script src="lang.js?v=20261205-2"></script>
   <script>
     // Guardia: solo Meli (meli_auth) o Gabriel (gabriel_auth) pueden entrar.
     // Sin ninguna de las dos, vuelve a la puerta de entrada.
@@ -75,11 +75,6 @@
     <span class="moon-mark" aria-hidden="true">🌙</span>
     <h1>Historitas</h1>
     <p class="subtitle" data-i18n-html="listen_subtitle_html">Cuentos para dormir, grabados por Gabriel<br>para ti, con cariño.</p>
-    <!-- Link de volta para a página do Gabriel: escondido por padrão.
-         O app.js só o mostra quando quem entrou foi o Gabriel
-         (sessionStorage gabriel_auth === "1"). Para a Meli, que entra
-         só com meli_auth, ele continua invisível — sem nenhum rastro. -->
-    <p><a id="link-gabriel" class="link-btn link-btn-subtle" href="gravar.html" data-i18n="link_gabriel" hidden>🎙️ Volver a mi página</a></p>
   </header>
 
   <main>
@@ -129,6 +124,13 @@
     <p data-i18n="footer">Con cariño, Gabriel.</p>
   </footer>
 
-  <script src="app.js"></script>
+  <!-- Link de volta para a página do Gabriel: texto minúsculo no rodapé,
+       sem pílula, sem borda, sem fundo — quase invisível. Escondido por
+       padrão (hidden); o app.js só o mostra quando quem entrou foi o
+       Gabriel (sessionStorage gabriel_auth === "1"). Para a Meli, que
+       entra só com meli_auth, ele continua invisível — sem nenhum rastro. -->
+  <p class="return-gabriel"><a id="link-gabriel" class="return-gabriel-link" href="gravar.html" data-i18n="link_gabriel" hidden>🎙️ Volver a mi página</a></p>
+
+  <script src="app.js?v=20261205-2"></script>
 </body>
 </html>

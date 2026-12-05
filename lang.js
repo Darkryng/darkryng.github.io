@@ -223,6 +223,15 @@
     return s;
   }
 
+  // Existe tradução real para esta chave? Sem ela, o applyLang mantém
+  // o texto que já está no HTML em vez de escrever a chave crua
+  // ("link_gabriel") na tela — o que aconteceu quando um JS velho
+  // em cache encontrou um HTML novo com uma chave que ele não conhecia.
+  function hasString(key) {
+    var lang = getLang();
+    return !!((STRINGS[lang] && STRINGS[lang][key]) || STRINGS.es[key]);
+  }
+
   function applyTheme() {
     var theme = getTheme();
     var isNight = theme === "night";
@@ -244,16 +253,20 @@
     var lang = getLang();
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "es";
     document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      el.textContent = t(el.getAttribute("data-i18n"));
+      var key = el.getAttribute("data-i18n");
+      if (hasString(key)) el.textContent = t(key);
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
+      var key = el.getAttribute("data-i18n-placeholder");
+      if (hasString(key)) el.setAttribute("placeholder", t(key));
     });
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
-      el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria")));
+      var key = el.getAttribute("data-i18n-aria");
+      if (hasString(key)) el.setAttribute("aria-label", t(key));
     });
     document.querySelectorAll("[data-i18n-html]").forEach(function (el) {
-      el.innerHTML = t(el.getAttribute("data-i18n-html"));
+      var key = el.getAttribute("data-i18n-html");
+      if (hasString(key)) el.innerHTML = t(key);
     });
     // Interruptor de idioma estilo iOS: 🇬🇹 à esquerda = espanhol,
     // 🇧🇷 à direita = português. O botão desliza; não há mais ✓.
