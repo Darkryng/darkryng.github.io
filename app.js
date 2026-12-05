@@ -1,5 +1,10 @@
-// Historias para dormir — lee stories.json y reproduce los audios del repositorio.
+// Historitas — lee stories.json y reproduce los audios del repositorio.
+// Los textos del temporizador salen de HistoritasI18n (lang.js), así que
+// siguen el idioma guardado en este navegador.
 (function () {
+  var I18N = window.HistoritasI18n;
+  function t(key, vars) { return I18N ? I18N.t(key, vars) : key; }
+
   var audio = document.getElementById("audio");
   var playPauseBtn = document.getElementById("play-pause");
   var progress = document.getElementById("progress");
@@ -11,6 +16,7 @@
   var emptyState = document.getElementById("empty-state");
   var timerStatus = document.getElementById("timer-status");
   var sleepTimerId = null;
+  var timerState = { mode: "off", minutes: 0 };
 
   function formatTime(seconds) {
     if (!isFinite(seconds) || seconds == null) return "0:00";
@@ -19,8 +25,16 @@
     return m + ":" + (s < 10 ? "0" : "") + s;
   }
 
+  function renderTimerStatus() {
+    if (timerState.mode === "set") timerStatus.textContent = t("timer_set", { m: timerState.minutes });
+    else if (timerState.mode === "done") timerStatus.textContent = t("timer_done");
+    else timerStatus.textContent = t("timer_off");
+  }
+
+  document.addEventListener("historitas-lang-change", renderTimerStatus);
+
   function setPlaying(isPlaying) {
-    playPauseBtn.textContent = isPlaying ? "⏸️" : "▶️";
+    playPauseBtn.textContent = isPlaying ? "⏸" : "▶";
   }
 
   playPauseBtn.addEventListener("click", function () {
@@ -57,13 +71,16 @@
       if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
       var minutes = parseInt(btn.dataset.minutes, 10);
       if (!minutes) {
-        timerStatus.textContent = "Temporizador apagado.";
+        timerState = { mode: "off", minutes: 0 };
+        renderTimerStatus();
         return;
       }
-      timerStatus.textContent = "El audio se detendrá en " + minutes + " min. Buenas noches 💜";
+      timerState = { mode: "set", minutes: minutes };
+      renderTimerStatus();
       sleepTimerId = setTimeout(function () {
         audio.pause();
-        timerStatus.textContent = "Temporizador apagado — hora de dormir 😴";
+        timerState = { mode: "done", minutes: 0 };
+        renderTimerStatus();
       }, minutes * 60 * 1000);
     });
   });
@@ -80,7 +97,7 @@
         var li = document.createElement("li");
         var btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = "🌙 " + story.title;
+        btn.textContent = "☾ " + story.title;
         btn.addEventListener("click", function () {
           listEl.querySelectorAll("button").forEach(function (b) {
             b.classList.remove("playing");

@@ -1,8 +1,13 @@
-// Gravar história — grava com MediaRecorder e salva no GitHub via API.
-// O token do GitHub fica guardado SÓ neste navegador (localStorage, chave
-// historias_github_token) e só é enviado para api.github.com. Nunca é
-// colocado no código, nem no repositório.
+// Historitas — graba con MediaRecorder y guarda en GitHub vía API.
+// Los textos visibles salen de HistoritasI18n (lang.js): siguen el idioma
+// guardado en este navegador (portugués por defecto en esta página).
+// El token de GitHub queda guardado SÓ en este navegador (localStorage,
+// clave historias_github_token) y solo se envía a api.github.com. Nunca
+// va en el código ni en el repositorio.
 (function () {
+  var I18N = window.HistoritasI18n;
+  function t(key, vars) { return I18N ? I18N.t(key, vars) : key; }
+
   var OWNER = "Darkryng";
   var REPO = "darkryng.github.io";
   var BRANCH = "main";
@@ -35,6 +40,7 @@
   var recordStartTime = 0;
   var recordInterval = null;
   var saving = false;
+  var recording = false;
 
   function getToken() {
     try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
@@ -54,11 +60,11 @@
   document.getElementById("token-save").addEventListener("click", function () {
     var token = tokenInput.value.trim();
     if (!token) {
-      showTokenError("Cole o token do GitHub antes de salvar.");
+      showTokenError(t("token_err_empty"));
       return;
     }
     if (token.indexOf("github_pat_") !== 0 && token.indexOf("ghp_") !== 0) {
-      showTokenError("Esse token não parece um token do GitHub. Ele deve começar com github_pat_…");
+      showTokenError(t("token_err_format"));
       return;
     }
     try { localStorage.setItem(TOKEN_KEY, token); } catch (e) {}
@@ -96,6 +102,17 @@
     previewBox.hidden = false;
   }
 
+  function renderRecordStatus() {
+    if (recording) recordStatusEl.textContent = t("record_recording");
+    else if (hasAudio()) recordStatusEl.textContent = t("record_done");
+    else recordStatusEl.textContent = t("record_ready");
+  }
+
+  document.addEventListener("historitas-lang-change", function () {
+    // Textos estáticos ya los actualiza lang.js; los dinámicos, aquí.
+    if (!saving) renderRecordStatus();
+  });
+
   titleInput.addEventListener("input", updateSaveButton);
 
   fileInput.addEventListener("change", function () {
@@ -103,14 +120,14 @@
     if (!file) return;
     uploadedFile = file;
     recordedBlob = null;
-    recordStatusEl.textContent = "Arquivo escolhido: " + file.name;
+    recordStatusEl.textContent = t("file_chosen") + file.name;
     setPreview(file, file.name);
     updateSaveButton();
   });
 
   btnStart.addEventListener("click", function () {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      recordStatusEl.textContent = "Este navegador não permite gravar áudio. Use o Chrome no celular.";
+      recordStatusEl.textContent = t("record_no_mic");
       return;
     }
     navigator.mediaDevices.getUserMedia({ audio: true })
@@ -133,23 +150,25 @@
           recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
           uploadedFile = null;
           fileInput.value = "";
-          recordStatusEl.textContent = "Gravação pronta. Ouça a prévia abaixo.";
-          setPreview(recordedBlob, "Gravação (" + formatTimer(Date.now() - recordStartTime) + ")");
+          recording = false;
+          renderRecordStatus();
+          setPreview(recordedBlob, t("preview_recording") + formatTimer(Date.now() - recordStartTime) + ")");
           updateSaveButton();
         };
         mediaRecorder.start();
         recordStartTime = Date.now();
+        recording = true;
         recordTimerEl.textContent = "00:00";
         recordInterval = setInterval(function () {
           recordTimerEl.textContent = formatTimer(Date.now() - recordStartTime);
         }, 500);
-        recordStatusEl.textContent = "Gravando… fale a história com carinho. 🎙️";
+        renderRecordStatus();
         btnStart.disabled = true;
         btnStop.disabled = false;
       })
       .catch(function (err) {
-        recordStatusEl.textContent = "Não consegui acessar o microfone. Permita o acesso ao microfone nas configurações do navegador e tente de novo.";
-        showSaveError("Microfone negado ou indisponível: " + (err && err.message ? err.message : err));
+        recordStatusEl.textContent = t("record_mic_denied");
+        showSaveError(t("mic_error_prefix") + (err && err.message ? err.message : err));
       });
   });
 
@@ -167,7 +186,7 @@
 
   function slugify(text) {
     return text
-      .normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-+|-+$/g, "")
@@ -181,7 +200,7 @@
         var dataUrl = String(reader.result || "");
         resolve(dataUrl.split(",")[1] || "");
       };
-      reader.onerror = function () { reject(new Error("Não consegui ler o áudio.")); };
+      reader.onerror = function () { reject(new Error(t("save_err_read_audio"))); };
       reader.readAsDataURL(blob);
     });
   }
@@ -199,11 +218,11 @@
   btnSave.addEventListener("click", function () {
     if (saving) return;
     var title = titleInput.value.trim();
-    if (!title) { showSaveError("Coloque o título da história antes de salvar."); return; }
-    if (!hasAudio()) { showSaveError("Grave a história ou escolha um arquivo de áudio antes de salvar."); return; }
+    if (!title) { showSaveError(t("save_err_title")); return; }
+    if (!hasAudio()) { showSaveError(t("save_err_audio")); return; }
     var token = getToken();
     if (!token) {
-      showSaveError("Falta o token do GitHub. Cole o token na seção “Acesso ao GitHub” acima e tente de novo.");
+      showSaveError(t("save_err_token"));
       document.getElementById("token-card").scrollIntoView({ behavior: "smooth" });
       return;
     }
@@ -225,7 +244,7 @@
     var filename = Date.now() + "-" + slugify(title) + "." + ext;
     var filePath = "audios/" + filename;
 
-    saveStatus.textContent = "Enviando áudio…";
+    saveStatus.textContent = t("save_uploading");
     blobToBase64(blob)
       .then(function (base64) {
         return githubFetch(encodeURIComponent("audios/" + filename).replace(/%2F/g, "/"), token, {
@@ -236,18 +255,18 @@
             branch: BRANCH
           })
         }).then(function (res) {
-          if (res.status === 401 || res.status === 403) throw new Error("Token inválido ou sem permissão. Confira o token: ele precisa ter acesso ao repositório darkryng.github.io e permissão Contents (leitura e escrita).");
-          if (!res.ok) throw new Error("Não consegui enviar o áudio (erro " + res.status + "). Verifique a conexão e tente de novo.");
+          if (res.status === 401 || res.status === 403) throw new Error(t("save_err_token_perm"));
+          if (!res.ok) throw new Error(t("save_err_upload", { s: res.status }));
           return res.json();
         });
       })
       .then(function () {
-        saveStatus.textContent = "Atualizando lista de histórias…";
+        saveStatus.textContent = t("save_updating");
         return githubFetch("stories.json", token, { method: "GET" });
       })
       .then(function (res) {
         if (res.status === 404) return { sha: null, stories: [] };
-        if (!res.ok) throw new Error("Não consegui ler o stories.json (erro " + res.status + ").");
+        if (!res.ok) throw new Error(t("save_err_read_list", { s: res.status }));
         return res.json().then(function (data) {
           var text = "";
           try { text = atob(String(data.content || "").replace(/\n/g, "")); } catch (e) { text = '{"stories":[]}'; }
@@ -263,13 +282,13 @@
         if (current.sha) body.sha = current.sha;
         return githubFetch("stories.json", token, { method: "PUT", body: JSON.stringify(body) })
           .then(function (res) {
-            if (res.status === 401 || res.status === 403) throw new Error("Token inválido ou sem permissão para atualizar a lista.");
-            if (!res.ok) throw new Error("O áudio foi enviado, mas não consegui atualizar a lista (erro " + res.status + "). Tente salvar de novo.");
+            if (res.status === 401 || res.status === 403) throw new Error(t("save_err_token_perm_list"));
+            if (!res.ok) throw new Error(t("save_err_update_list", { s: res.status }));
             return res.json();
           });
       })
       .then(function () {
-        saveStatus.textContent = "✅ História salva! Ela já aparece na página da Meli (pode levar alguns minutos para o site atualizar).";
+        saveStatus.textContent = t("save_success");
         titleInput.value = "";
         fileInput.value = "";
         recordedBlob = null;
@@ -277,7 +296,7 @@
         previewBox.hidden = true;
         previewAudio.removeAttribute("src");
         recordTimerEl.textContent = "00:00";
-        recordStatusEl.textContent = "Pronto para gravar a próxima.";
+        recordStatusEl.textContent = t("record_next");
         saving = false;
         updateSaveButton();
       })
@@ -285,7 +304,7 @@
         saving = false;
         updateSaveButton();
         saveStatus.textContent = "";
-        showSaveError(err && err.message ? err.message : "Erro ao salvar. Verifique a conexão e tente de novo.");
+        showSaveError(err && err.message ? err.message : t("save_err_generic"));
       });
   });
 

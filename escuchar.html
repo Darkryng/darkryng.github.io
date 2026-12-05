@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-default-lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Historias para dormir — para ti</title>
+  <title data-i18n="page_title_listen">Historitas — para Meli</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="lang.js"></script>
   <script>
     // Guardia: solo Meli (meli_auth) o Gabriel (gabriel_auth) pueden entrar.
     // Sin ninguna de las dos, vuelve a la puerta de entrada.
@@ -19,32 +20,57 @@
     })();
   </script>
 </head>
-<body>
-  <div class="stars" aria-hidden="true">✦ &nbsp;· &nbsp;✧ &nbsp;· &nbsp;✦ &nbsp;· &nbsp;★ &nbsp;· &nbsp;✧</div>
+<body class="meli-page">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="bunny" viewBox="0 0 100 130">
+      <g fill="currentColor">
+        <ellipse cx="35" cy="34" rx="11" ry="30" transform="rotate(-8 35 34)"/>
+        <ellipse cx="65" cy="34" rx="11" ry="30" transform="rotate(8 65 34)"/>
+        <ellipse cx="50" cy="88" rx="36" ry="32"/>
+      </g>
+      <ellipse cx="35" cy="36" rx="5" ry="18" fill="#fff" opacity=".55" transform="rotate(-8 35 36)"/>
+      <ellipse cx="65" cy="36" rx="5" ry="18" fill="#fff" opacity=".55" transform="rotate(8 65 36)"/>
+      <circle cx="38" cy="82" r="3.5" fill="#5e1f3f"/>
+      <circle cx="62" cy="82" r="3.5" fill="#5e1f3f"/>
+    </symbol>
+  </svg>
+  <div class="bunnies" aria-hidden="true">
+    <svg class="bunny b1"><use href="#bunny"/></svg>
+    <svg class="bunny b2"><use href="#bunny"/></svg>
+    <svg class="bunny b3"><use href="#bunny"/></svg>
+  </div>
+
+  <div class="top-bar">
+    <div class="lang-switch" role="group" aria-label="Idioma">
+      <button type="button" class="lang-btn" data-lang="es"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇪🇸</span> Español</button>
+      <button type="button" class="lang-btn" data-lang="pt"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇧🇷</span> Português</button>
+    </div>
+    <button type="button" class="theme-btn" id="theme-toggle"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noche</span></button>
+  </div>
 
   <header class="hero">
-    <div class="moon" aria-hidden="true">🌙</div>
-    <h1>Historias para dormir</h1>
-    <p class="subtitle">Grabadas con cariño por Gabriel,<br>para que las escuches cuando él no pueda contarlas.</p>
+    <span class="moon-mark" aria-hidden="true">☾</span>
+    <h1>Historitas</h1>
+    <p class="subtitle" data-i18n-html="listen_subtitle_html">Cuentos para dormir, grabados por Gabriel<br>para ti, con cariño.</p>
   </header>
 
   <main>
     <section id="panel-listen" class="panel active">
       <div id="empty-state" class="empty-state">
-        <div class="empty-moon" aria-hidden="true">🌙✨</div>
-        <h2>Aún no hay ninguna historia</h2>
-        <p>Gabriel añadirá la primera pronto.<br>Vuelve aquí cuando vayas a dormir 💜</p>
+        <div class="empty-moon" aria-hidden="true">☾</div>
+        <h2 data-i18n="empty_title">Aún no hay ningún cuento</h2>
+        <p data-i18n-html="empty_text_html">Gabriel va a grabar el primero pronto.<br>Vuelve por aquí cuando vayas a dormir.</p>
       </div>
 
       <ul id="story-list" class="story-list" hidden></ul>
 
       <div id="player" class="player" hidden>
-        <p class="now-playing">Sonando ahora</p>
+        <p class="now-playing" data-i18n="now_playing">Sonando ahora</p>
         <h2 id="player-title">—</h2>
         <audio id="audio" preload="metadata"></audio>
 
         <div class="progress-wrap">
-          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la historia">
+          <input type="range" id="progress" min="0" max="100" value="0" step="0.1" data-i18n-aria="progress_aria" aria-label="Progreso del cuento">
           <div class="time-row">
             <span id="current-time">0:00</span>
             <span id="duration">0:00</span>
@@ -52,27 +78,27 @@
         </div>
 
         <div class="controls">
-          <button id="rewind" class="control-btn" type="button" aria-label="Retroceder 15 segundos">⏪ 15s</button>
-          <button id="play-pause" class="play-btn" type="button" aria-label="Reproducir o pausar">▶️</button>
-          <button id="forward" class="control-btn" type="button" aria-label="Adelantar 15 segundos">15s ⏩</button>
+          <button id="rewind" class="control-btn" type="button" data-i18n-aria="rewind_aria" aria-label="Retroceder 15 segundos">⏪ 15s</button>
+          <button id="play-pause" class="play-btn" type="button" data-i18n-aria="play_aria" aria-label="Reproducir o pausar">▶</button>
+          <button id="forward" class="control-btn" type="button" data-i18n-aria="forward_aria" aria-label="Adelantar 15 segundos">15s ⏩</button>
         </div>
 
         <div class="sleep-timer">
-          <p>Temporizador para dormir 😴</p>
+          <p data-i18n="timer_title">Temporizador para dormir</p>
           <div class="timer-buttons">
             <button type="button" data-minutes="10">10 min</button>
             <button type="button" data-minutes="20">20 min</button>
             <button type="button" data-minutes="30">30 min</button>
-            <button type="button" data-minutes="0" class="timer-off">Apagar</button>
+            <button type="button" data-minutes="0" class="timer-off" data-i18n="timer_off_btn">Apagar</button>
           </div>
-          <p id="timer-status" class="timer-status">Temporizador apagado.</p>
+          <p id="timer-status" class="timer-status" data-i18n="timer_off">Temporizador apagado.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Hecho con amor, por Gabriel 🌙💜</p>
+    <p data-i18n="footer">Hecho a mano, con cariño, por Gabriel</p>
   </footer>
 
   <script src="app.js"></script>

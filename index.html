@@ -1,53 +1,62 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="es" data-default-lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Histórias de Ninar</title>
+  <title data-i18n="page_title_gate">Historitas</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="lang.js"></script>
 </head>
 <body class="gate-page">
-  <div class="stars" aria-hidden="true">✦ &nbsp;· &nbsp;✧ &nbsp;· &nbsp;✦ &nbsp;· &nbsp;★ &nbsp;· &nbsp;✧</div>
+  <div class="top-bar">
+    <div class="lang-switch" role="group" aria-label="Idioma">
+      <button type="button" class="lang-btn" data-lang="es"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇪🇸</span> Español</button>
+      <button type="button" class="lang-btn" data-lang="pt"><span class="lang-check" aria-hidden="true">✓</span><span aria-hidden="true">🇧🇷</span> Português</button>
+    </div>
+    <button type="button" class="theme-btn" id="theme-toggle"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Noche</span></button>
+  </div>
 
   <main class="gate">
-    <div class="moon" aria-hidden="true">🌙</div>
-    <h1>Histórias de Ninar</h1>
-    <p class="subtitle">Gravadas com carinho pelo Gabriel,<br>para você ouvir quando ele não puder contar.</p>
+    <span class="moon-mark" aria-hidden="true">☾</span>
+    <h1 class="wordmark">Historitas</h1>
+    <p class="subtitle" data-i18n-html="gate_subtitle_html">Cuentos para dormir, grabados por Gabriel<br>para Meli, con cariño.</p>
 
+    <p class="gate-note" data-i18n="gate_note">¿Quién eres?</p>
     <div class="gate-buttons">
       <button id="btn-meli" class="gate-btn" type="button">
-        <span class="gate-btn-emoji" aria-hidden="true">💜</span>
         <span class="gate-btn-label">Soy Meli</span>
+        <span class="gate-btn-sub" data-i18n="gate_meli_caption">Escuchar los cuentos</span>
       </button>
       <button id="btn-gabriel" class="gate-btn gate-btn-alt" type="button">
-        <span class="gate-btn-emoji" aria-hidden="true">🎙️</span>
         <span class="gate-btn-label">Sou Gabriel</span>
+        <span class="gate-btn-sub" data-i18n="gate_gabriel_caption">Grabar un cuento</span>
       </button>
     </div>
-    <p class="gate-note">Escolha quem você é para continuar ✨</p>
   </main>
 
   <footer>
-    <p>Feito com amor, pelo Gabriel 🌙💜</p>
+    <p data-i18n="footer">Hecho a mano, con cariño, por Gabriel</p>
   </footer>
 
-  <!-- Modal de senha (na própria página, sem alert) -->
+  <!-- La contraseña solo se pide después de tocar Soy Meli o Sou Gabriel.
+       El modal nunca se abre solo al cargar la página. -->
   <div id="password-modal" class="modal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <h2 id="modal-title">Senha</h2>
-      <p id="modal-text">Digite a senha para continuar.</p>
-      <label class="modal-label" for="password-input" id="modal-label">Senha</label>
+      <h2 id="modal-title">Contraseña</h2>
+      <p id="modal-text">Escribe tu contraseña para continuar.</p>
+      <label class="modal-label" for="password-input" id="modal-label">Contraseña</label>
       <input id="password-input" type="password" autocomplete="current-password" placeholder="••••••••">
       <p id="modal-error" class="modal-error" hidden></p>
       <div class="modal-actions">
-        <button id="modal-cancel" class="modal-btn modal-btn-secondary" type="button">Voltar</button>
-        <button id="modal-submit" class="modal-btn" type="button">Entrar</button>
+        <button id="modal-cancel" class="modal-btn modal-btn-secondary" type="button" data-i18n="modal_cancel">Volver</button>
+        <button id="modal-submit" class="modal-btn" type="button" data-i18n="modal_submit">Entrar</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
+      var I18N = window.HistoritasI18n;
       var modal = document.getElementById("password-modal");
       var titleEl = document.getElementById("modal-title");
       var textEl = document.getElementById("modal-text");
@@ -57,41 +66,22 @@
       var currentWho = null;
 
       var CONFIG = {
-        meli: {
-          title: "Hola, Meli 💜",
-          text: "Escribe tu contraseña para escuchar las historias.",
-          label: "Contraseña",
-          placeholder: "Tu contraseña",
-          submit: "Entrar",
-          error: "Contraseña incorrecta, inténtalo de nuevo",
-          password: "Pequeñita",
-          target: "escuchar.html",
-          flag: "meli_auth"
-        },
-        gabriel: {
-          title: "Olá, Gabriel 🎙️",
-          text: "Digite sua senha para gravar histórias.",
-          label: "Senha",
-          placeholder: "Sua senha",
-          submit: "Entrar",
-          error: "Senha incorreta, tente de novo",
-          password: "Ruff",
-          target: "gravar.html",
-          flag: "gabriel_auth"
-        }
+        meli: { password: "Pequeñita", target: "escuchar.html", flag: "meli_auth" },
+        gabriel: { password: "Ruff", target: "gravar.html", flag: "gabriel_auth" }
       };
 
+      function t(key) { return I18N ? I18N.t(key) : key; }
+
+      // Solo se abre al tocar un botón. Nunca al cargar la página.
       function openModal(who) {
         currentWho = who;
-        var cfg = CONFIG[who];
-        titleEl.textContent = cfg.title;
-        textEl.textContent = cfg.text;
-        labelEl.textContent = cfg.label;
-        inputEl.placeholder = cfg.placeholder;
+        titleEl.textContent = t(who === "meli" ? "modal_meli_title" : "modal_gabriel_title");
+        textEl.textContent = t(who === "meli" ? "modal_meli_text" : "modal_gabriel_text");
+        labelEl.textContent = t("modal_label");
+        inputEl.placeholder = t("modal_placeholder");
         inputEl.value = "";
         errorEl.hidden = true;
         errorEl.textContent = "";
-        document.getElementById("modal-submit").textContent = cfg.submit;
         modal.hidden = false;
         inputEl.focus();
       }
@@ -110,7 +100,7 @@
           try { sessionStorage.setItem(cfg.flag, "1"); } catch (e) {}
           window.location.href = cfg.target;
         } else {
-          errorEl.textContent = cfg.error;
+          errorEl.textContent = t("modal_error");
           errorEl.hidden = false;
           inputEl.value = "";
           inputEl.focus();
